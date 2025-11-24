@@ -1,0 +1,163 @@
+#include <graphics.h>
+#include <conio.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+// -------------------- Helper Functions ----------------------
+
+// Function to draw a single square
+void drawSquare(int x, int y, int size, int color) {
+    setfillstyle(SOLID_FILL, color);
+    bar(x, y, x + size, y + size);
+}
+
+// Draw the 8x8 Chessboard
+void drawChessboard(int startX, int startY, int size) {
+    int color1 = WHITE, color2 = DARKGRAY;
+
+    for (int row = 0; row < 8; row++) {
+        for (int col = 0; col < 8; col++) {
+            int x = startX + col * size;
+            int y = startY + row * size;
+
+            int color = ((row + col) % 2 == 0) ? color1 : color2;
+            drawSquare(x, y, size, color);
+        }
+    }
+}
+
+// Draw Pawn Shape
+void drawPawn(int x, int y) {
+    setcolor(WHITE);
+    setfillstyle(SOLID_FILL, WHITE);
+    fillellipse(x, y - 10, 10, 10);       // head
+    bar(x - 8, y - 10, x + 8, y + 20);    // body
+}
+
+// Draw Rook Shape
+void drawRook(int x, int y) {
+    setcolor(WHITE);
+    setfillstyle(SOLID_FILL, WHITE);
+    bar(x - 15, y - 20, x + 15, y + 20);
+    bar(x - 20, y - 20, x - 5, y - 35);
+    bar(x + 5, y - 20, x + 20, y - 35);
+}
+
+// Draw Knight Shape (simple polygon)
+void drawKnight(int x, int y) {
+    setcolor(WHITE);
+    int points[] = {x, y, x+20, y-30, x+10, y-50, x-10, y-30, x, y};
+    drawpoly(5, points);
+    setfillstyle(SOLID_FILL, WHITE);
+    fillpoly(5, points);
+}
+
+// Draw Queen Shape
+void drawQueen(int x, int y) {
+    setcolor(WHITE);
+    setfillstyle(SOLID_FILL, WHITE);
+    fillellipse(x, y - 20, 12, 12);
+    bar(x - 15, y - 20, x + 15, y + 30);
+}
+
+// Draw Board Labels
+void drawLabels(int startX, int startY, int size) {
+    setcolor(WHITE);
+    char cols[] = "ABCDEFGH";
+    for (int i = 0; i < 8; i++)
+        outtextxy(startX + i * size + size / 2, startY - 20, &cols[i]);
+
+    for (int i = 0; i < 8; i++) {
+        char num[2];
+        sprintf(num, "%d", 8 - i);
+        outtextxy(startX - 20, startY + i * size + size / 2, num);
+    }
+}
+
+// -------------------- MAIN PROGRAM ----------------------
+
+int main() {
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, "");
+
+    int width = getmaxx();
+    int height = getmaxy();
+
+    int startX = width / 4;
+    int startY = height / 6;
+    int size = 60;
+
+    settextstyle(4, 0, 4);
+    setcolor(WHITE);
+    outtextxy(width / 2 - 180, 30, "VIRTUAL CHESSBOARD PROJECT");
+    delay(1500);
+
+    // -------------------- PHASE 1: DRAW EMPTY BOARD --------------------
+    for (int frame = 0; frame < 40; frame++) {
+        cleardevice();
+        drawChessboard(startX, startY, size);
+        drawLabels(startX, startY, size);
+
+        outtextxy(50, 50, "Drawing the chessboard...");
+        delay(60);
+    }
+
+    // -------------------- PHASE 2: PLACING PAWNS --------------------
+    for (int frame = 0; frame < 8; frame++) {
+        cleardevice();
+        drawChessboard(startX, startY, size);
+        drawLabels(startX, startY, size);
+
+        for (int i = 0; i <= frame; i++)
+            drawPawn(startX + i * size + size / 2, startY + size + size / 2);
+
+        outtextxy(50, 50, "Placing pawns...");
+        delay(120);
+    }
+
+    // -------------------- PHASE 3: PLACING MAJOR PIECES --------------------
+    cleardevice();
+    drawChessboard(startX, startY, size);
+    drawLabels(startX, startY, size);
+
+    // Rooks
+    drawRook(startX + size / 2, startY + size / 2);
+    drawRook(startX + 7 * size + size / 2, startY + size / 2);
+
+    // Knights
+    drawKnight(startX + size + size / 2, startY + size / 2);
+    drawKnight(startX + 6 * size + size / 2, startY + size / 2);
+
+    // Queen
+    drawQueen(startX + 3 * size + size / 2, startY + size / 2);
+
+    outtextxy(50, 50, "Placing main chess pieces...");
+    delay(1500);
+
+    // -------------------- PHASE 4: FINAL DISPLAY --------------------
+    cleardevice();
+    drawChessboard(startX, startY, size);
+    drawLabels(startX, startY, size);
+
+    // Place all pieces again for final display
+    for (int i = 0; i < 8; i++)
+        drawPawn(startX + i * size + size / 2, startY + size + size / 2);
+
+    drawRook(startX + size / 2, startY + size / 2);
+    drawRook(startX + 7 * size + size / 2, startY + size / 2);
+
+    drawKnight(startX + size + size / 2, startY + size / 2);
+    drawKnight(startX + 6 * size + size / 2, startY + size / 2);
+
+    drawQueen(startX + 3 * size + size / 2, startY + size / 2);
+
+    setcolor(WHITE);
+    settextstyle(4, 0, 4);
+    outtextxy(width / 2 - 200, 100, "FINAL CHESSBOARD DISPLAY");
+
+    outtextxy(100, height - 40, "Press any key to exit...");
+    getch();
+
+    closegraph();
+    return 0;
+}
